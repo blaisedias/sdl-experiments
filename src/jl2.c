@@ -38,6 +38,11 @@ static const char* help_text=""
 " - fullscreen\n"
 " - [0.0, 90.0, 180.0, 270.0] : rotation. Default is 0.0\n"
 " - novsync : do not use vertical sync when rendering each frame\n"
+" - compose : <full|0, opt1|1 opt2|2> frame compose mode\n"
+"           : full: components fully rendered for each frame\n"
+"           : opt1: components render is partitioned by staticness\n"
+"           : opt2: components render is optimised, at the expense of z-ordering \n"
+"\n"
 " - max_secs <count> : time to run before terminating, infinite if not specified\n"
 " - cycle <count> : number of seconds before cycling to the next the VU Meter\n"
 "\n"  
@@ -102,6 +107,7 @@ static SDL_sem* controller_sem;
 
 static void my_render_backdrop(app_context_ptr app_ctx);
 static void my_render_foreground(app_context_ptr app_ctx);
+static void my_render_full(app_context_ptr app_ctx);
 static bool my_query_render_backdrop(app_context_ptr app_ctx);
 static void my_event_handler(app_context_ptr app_ctx, SDL_Event* eventp);
 static int player_poll_loop(app_context_ptr app_ctx);
@@ -124,7 +130,9 @@ static app_context_t app_context = {
         .cb_query_render_backdrop = my_query_render_backdrop,
         .cb_render_backdrop = my_render_backdrop,
         .cb_render_foreground = my_render_foreground,
+        .cb_render_full = my_render_full,
         .cb_input = my_event_handler,
+        .compose_mode = APP_COMPOSE_MODE_OPT2
     };
 
 static int controller(app_context_ptr app_ctx);
@@ -176,6 +184,19 @@ int main(int argc, char** argv) {
         } else if (0 == strcmp(argv[i], "cycle")) {
             if (argc > i+1) {
                 app_context.cycle_secs = (float)atof(argv[i+1]);
+                i += 1;
+            } else { invalid_args(argv[i]); }
+        } else if (0 == strcmp(argv[i], "compose")) {
+            if (argc > i+1) {
+                if(0 == strcmp(argv[i+1], "full") || 0 == strcmp(argv[i+1], "0")) {
+                    app_context.compose_mode = APP_COMPOSE_MODE_FULL;
+                } else if(0 == strcmp(argv[i+1], "opt1") || 0 == strcmp(argv[i+1], "1")) {
+                    app_context.compose_mode = APP_COMPOSE_MODE_OPT1;
+                } else if(0 == strcmp(argv[i+1], "opt2") || 0 == strcmp(argv[i+1], "2")) {
+                    app_context.compose_mode = APP_COMPOSE_MODE_OPT2;
+                } else {
+                    invalid_args(argv[i+1]);
+                }
                 i += 1;
             } else { invalid_args(argv[i]); }
         } else if (0 == strcmp(argv[i], "wxh")) {
@@ -441,6 +462,24 @@ static view_context_t* load_json_view(const char* json_path, app_context_ptr app
                 widget_set_renderhf(t);
                 debug_printf("widget_set_renderhf %s\n", widget_get_type_name(t));
             }
+            if (app_ctx->compose_mode == APP_COMPOSE_MODE_OPT1) {
+                switch (widget_get_type(t)) {
+                    case WIDGET_IMAGE:
+                    case WIDGET_BUTTON:
+                    case WIDGET_MULTISTATE_BUTTON:
+                    case WIDGET_SLIDER:
+                    case WIDGET_TEXT:
+                    case WIDGET_VSLIDER:
+                        if (!widget_get_static(t)) {
+                            widget_set_renderhf(t);
+                        }break;
+                    case WIDGET_VUMETER:
+                    case WIDGET_NONE:
+                    case WIDGET_END:
+                    default:
+                        break;
+                }
+            }
         }
     }
     return vw;
@@ -608,6 +647,14 @@ static void my_render_foreground(app_context_ptr app_ctx) {
     view_context_ptr view = get_current_view();
     if (view) {
         widget_list_render_foreground(view->list);
+    }
+}
+
+static void my_render_full(app_context_ptr app_ctx) {
+    UNUSED(app_ctx);
+    view_context_ptr view = get_current_view();
+    if (view) {
+        widget_list_render_full(view->list);
     }
 }
 

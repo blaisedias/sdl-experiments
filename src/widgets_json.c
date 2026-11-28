@@ -108,6 +108,7 @@ typedef enum {
     JT_EQUAL_HORIZONTAL_SPACING,
     JT_SYNC_ON_ACTION,
 
+    JT_STATIC,
     JT_END,
 
 } json_token;
@@ -175,6 +176,8 @@ static const char* json_token_strings[]= {
     "equal_horizontal_spacing",
 
     "sync_on_action",
+
+    "static",
 
     "",
 };
@@ -508,6 +511,7 @@ static void deserialise_location(json_value* value, view_context_t* ctx, SDL_Rec
 
 static void deserialise_one_widget_generic(widget_t* widget, json_value* value, view_context_t* ctx) {
     if (widget) {
+        widget_set_static(widget, get_object_boolean_value(value, JT_STATIC, false));
         widget_set_player_value_key(widget, get_object_string_value(value, JT_PLAYER_VALUE, NULL));
         if (get_object_string_value(value, JT_PLAYER_RANGE_VALUE, NULL)) {
             widget_set_player_range_value_key(widget, get_object_string_value(value, JT_PLAYER_RANGE_VALUE, NULL));

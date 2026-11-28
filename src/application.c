@@ -263,8 +263,25 @@ log_printf("app_initialize\n");
     app_printf("target_texture = %p %d x %d\n", app_ctx->target_texture, app_ctx->window_rect.w, app_ctx->window_rect.h);
 #endif  // OPTIMISE_ORIENTATION_0
 
-    app_ctx->backdrop_texture = SDL_CreateTexture(app_ctx->renderer, app_ctx->pixelFormat, SDL_TEXTUREACCESS_TARGET, app_ctx->window_rect.w, app_ctx->window_rect.h);
-    app_printf("backdrop_texture = %p %d x %d\n", app_ctx->backdrop_texture, app_ctx->window_rect.w, app_ctx->window_rect.h);
+    switch(app_ctx->compose_mode) {
+        case APP_COMPOSE_MODE_FULL:
+            printf("compose mode = %d %s\n", app_ctx->compose_mode, "full");
+            break;
+        case APP_COMPOSE_MODE_OPT1:
+            printf("compose mode = %d %s\n", app_ctx->compose_mode, "optimised 1");
+            break;
+        case APP_COMPOSE_MODE_OPT2:
+            printf("compose mode = %d %s\n", app_ctx->compose_mode, "optimised 2");
+            break;
+        default:
+            error_printf("Unexpected compose mode %d\n", app_ctx->compose_mode);
+            exit(EXIT_FAILURE);
+            break;
+    }
+    if (app_ctx->compose_mode != APP_COMPOSE_MODE_FULL) {
+        app_ctx->backdrop_texture = SDL_CreateTexture(app_ctx->renderer, app_ctx->pixelFormat, SDL_TEXTUREACCESS_TARGET, app_ctx->window_rect.w, app_ctx->window_rect.h);
+        app_printf("backdrop_texture = %p %d x %d\n", app_ctx->backdrop_texture, app_ctx->window_rect.w, app_ctx->window_rect.h);
+    }
 
     {
         SDL_RendererInfo info;
@@ -363,26 +380,36 @@ void app_render_loop(app_context_ptr app_ctx_in) {
         }
         tcache_render_frame_start(app_ctx->renderer);
 
-        if (app_ctx->cb_query_render_backdrop(app_ctx)) {
-            if (app_ctx->debug_redraw_backdrop) {
-                log_printf("redraw backdrop\n");
+        if (app_ctx->compose_mode != APP_COMPOSE_MODE_FULL) {
+            if (app_ctx->cb_query_render_backdrop(app_ctx)) {
+                if (app_ctx->debug_redraw_backdrop) {
+                    log_printf("redraw backdrop\n");
+                }
+                SDL_SetRenderTarget(app_ctx->renderer, app_ctx->backdrop_texture);
+                SDL_RenderClear(app_ctx->renderer);
+                app_ctx->cb_render_backdrop(app_ctx);
             }
-            SDL_SetRenderTarget(app_ctx->renderer, app_ctx->backdrop_texture);
-            SDL_RenderClear(app_ctx->renderer);
-            app_ctx->cb_render_backdrop(app_ctx);
         }
 
         if (app_ctx->target_texture == NULL) {
             // OPTIMISE_ORIENTATION_0 and orientation is 0.0
             SDL_SetRenderTarget(app_ctx->renderer, NULL);
             SDL_RenderClear(app_ctx->renderer);
-            SDL_RenderCopy(app_ctx->renderer, app_ctx->backdrop_texture, NULL, NULL);
-            app_ctx->cb_render_foreground(app_ctx);
+            if (app_ctx->compose_mode == APP_COMPOSE_MODE_FULL) {
+                app_ctx->cb_render_full(app_ctx);
+            } else {
+                SDL_RenderCopy(app_ctx->renderer, app_ctx->backdrop_texture, NULL, NULL);
+                app_ctx->cb_render_foreground(app_ctx);
+            }
         } else {
             SDL_SetRenderTarget(app_ctx->renderer, app_ctx->target_texture);
             SDL_RenderClear(app_ctx->renderer);
-            SDL_RenderCopy(app_ctx->renderer, app_ctx->backdrop_texture, NULL, NULL);
-            app_ctx->cb_render_foreground(app_ctx);
+            if (app_ctx->compose_mode == APP_COMPOSE_MODE_FULL) {
+                app_ctx->cb_render_full(app_ctx);
+            } else {
+                SDL_RenderCopy(app_ctx->renderer, app_ctx->backdrop_texture, NULL, NULL);
+                app_ctx->cb_render_foreground(app_ctx);
+            }
             SDL_SetRenderTarget(app_ctx->renderer, NULL);
             SDL_RenderCopyEx(app_ctx->renderer,
                     app_ctx->target_texture,

@@ -12,9 +12,15 @@ typedef struct {
 typedef struct app_context_s_t app_context_t;
 typedef const app_context_t* app_context_ptr;
 
-typedef bool (*query_renderfn)(app_context_ptr app_ctx);
-typedef void (*renderfn)(app_context_ptr app_ctx);
-typedef void (*inputfn)(app_context_ptr app_ctx, SDL_Event* event);
+typedef bool (*query_renderfn_t)(app_context_ptr app_ctx);
+typedef void (*renderfn_t)(app_context_ptr app_ctx);
+typedef void (*inputfn_t)(app_context_ptr app_ctx, SDL_Event* event);
+
+typedef enum {
+    APP_COMPOSE_MODE_FULL,
+    APP_COMPOSE_MODE_OPT1,
+    APP_COMPOSE_MODE_OPT2
+}app_compose_mode_t;
 
 struct app_context_s_t {
     float           orientation;
@@ -24,9 +30,10 @@ struct app_context_s_t {
 
     SDL_Renderer*       renderer;
     const SDL_threadID  renderer_tid;
-    query_renderfn      cb_query_render_backdrop;
-    renderfn            cb_render_backdrop;
-    renderfn            cb_render_foreground;
+    query_renderfn_t    cb_query_render_backdrop;
+    renderfn_t          cb_render_backdrop;
+    renderfn_t          cb_render_foreground;
+    renderfn_t          cb_render_full;
     SDL_Texture*        target_texture;
     SDL_Texture*        backdrop_texture;
 
@@ -56,11 +63,12 @@ struct app_context_s_t {
     int             max_texture_height;
 
     SDL_Thread*     input_thread;
-    inputfn         cb_input;
+    inputfn_t       cb_input;
     long            input_loop_sleep_millis;
 
     app_workspace_t workspace; 
     bool            debug_redraw_backdrop;
+    app_compose_mode_t compose_mode;
 };
 
 bool app_initialize(app_context_ptr app_ctx, const char* window_title);

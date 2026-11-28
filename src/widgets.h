@@ -92,6 +92,8 @@ const char* widget_get_runtime_value_key(widget_t* wdgt);
 // TODO: fix implicit range start value of 0
 widget_t* widget_set_player_range_value_key(widget_t* wdgt, const char* key);
 const char* widget_get_player_range_value_key(widget_t* wdgt);
+widget_t* widget_set_static(widget_t* wdgt, bool v);
+bool widget_get_static(widget_t* wdgt);
 
 widget_t* widget_load_media(widget_t* wdgt, const char* resource_path);
 widget_t* widget_destroy(widget_t* wdgt);
@@ -177,6 +179,7 @@ void widget_list_react(const widget_list_t* list, const pointer_input_t input, S
 bool widget_list_query_render_backdrop(const widget_list_t* wdgt_list);
 void widget_list_render_backdrop(const widget_list_t* wdgt_list);
 void widget_list_render_foreground(const widget_list_t* wdgt_list);
+void widget_list_render_full(const widget_list_t* wdgt_list);
 widget_t* widget_list_next(const widget_list_t* widget_list, widget_t *widget);
 widget_t* widget_list_prev(const widget_list_t* widget_list, widget_t *widget);
 widget_t* widget_list_head(const widget_list_t* wdgt_list);

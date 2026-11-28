@@ -64,6 +64,16 @@ void widget_set_pressed(widget_t* wdgt, bool onoff) {
      wdgt->redraw_required = !wdgt->render_as_foreground && !wdgt->hidden;
 }
 
+widget_t*  widget_set_static(widget_t* wdgt, bool onoff) {
+     wdgt->static_content = onoff;
+     return wdgt;
+}
+
+bool widget_get_static(widget_t* wdgt) {
+     return wdgt->static_content;
+}
+
+
 int widget_get_pressed_millis(widget_t* wdgt) {
     return (int)(wdgt->pressed_millis_end - wdgt->pressed_millis_start);
 }
@@ -1353,25 +1363,38 @@ bool widget_list_query_render_backdrop(const widget_list_t* wdgt_list) {
     return false;
 }
 
+#ifdef  DEBUG_RENDERS
+int bcount=0;
+int fcount=0;
+#endif
 // called from render thread so DO NOT lock
 void widget_list_render_backdrop(const widget_list_t* wdgt_list) {
     if (NULL == wdgt_list) {
         return;
     }
+#ifdef  DEBUG_RENDERS
+if (fcount) { fcount=0; putchar('\n'); }
+fputs("                                   \r", stdout);
+#endif
     for(widget_t* widget=wdgt_list->head.next; widget != NULL; widget=widget->next) {
         if (widget->hidden) {
             widget->redraw_required = false;
         } else {
+#ifdef  DEBUG_RENDERS
+if (widget->render_backdrop != render_none) { putchar('b'); }
+#endif
             widget->render_backdrop(widget);
         }
     }
-
 /*  TODO: review commenting out  
     for(widget_t* widget=wdgt_list->head.next; widget != NULL; widget=widget->next) {
         if (widget->render_backdrop != NULL && widget->redraw_required) { error_printf("!? %d\n", widget->type); }
     }
 */
-
+#ifdef  DEBUG_RENDERS
+++bcount;    
+printf(" %d\r", bcount);fflush(stdout);
+#endif
 }
 
 // called from render thread so DO NOT lock
@@ -1379,13 +1402,41 @@ void widget_list_render_foreground(const widget_list_t* wdgt_list) {
     if (NULL == wdgt_list) {
         return;
     }
+#ifdef  DEBUG_RENDERS
+if (bcount) { bcount=0; putchar('\n'); }
+fputs("                                     \r", stdout);
+#endif
     for(widget_t* widget=wdgt_list->head.next; widget != NULL; widget=widget->next) {
         if (!widget->hidden) {
+#ifdef  DEBUG_RENDERS
+if (widget->render_foreground != render_none) { putchar('f'); }
+#endif
             widget->render_foreground(widget);
             widget_render_foreground_default(widget);
         }
     }
+#ifdef  DEBUG_RENDERS
+++fcount;    
+printf(" %d\r", fcount);fflush(stdout);
+#endif
 }
+
+// called from render thread so DO NOT lock
+void widget_list_render_full(const widget_list_t* wdgt_list) {
+    if (NULL == wdgt_list) {
+        return;
+    }
+    for(widget_t* widget=wdgt_list->head.next; widget != NULL; widget=widget->next) {
+        if (!widget->hidden) {
+            widget->render_backdrop(widget);
+            widget->render_foreground(widget);
+            widget_render_foreground_default(widget);
+        } else {
+            widget->redraw_required = false;
+        }
+    }
+}
+
 
 void widget_list_add_widget(widget_list_t* wdgt_list, widget_t* wdgt) {
     SDL_LockMutex(wdgt_list->mutex);

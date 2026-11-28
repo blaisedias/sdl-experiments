@@ -20,7 +20,8 @@
                 "image": "./images/wallpapers/HD_MilkyWay1.png",
                 "#comment": "image_scaling is one of [fit, center, stretch]",
                 "image_scaling": "center",
-                "focus_enable": false
+                "focus_enable": false,
+                "static": true
             }
         },
         {
@@ -36,7 +37,8 @@
                 "image": "./images/musical-color.png",
                 "#comment": "image_scaling is one of [fit, center, stretch]",
                 "image_scaling": "fit",
-                "focus_enable": false
+                "focus_enable": false,
+                "static": true
             }
         },
         {

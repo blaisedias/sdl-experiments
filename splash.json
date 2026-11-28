@@ -19,7 +19,8 @@
                 },
                 "image": "./images/sd/splash.png",
                 "image_scaling": "fill",
-                "focus_enable": false
+                "focus_enable": false,
+                "static": true
             }
         }
     ]

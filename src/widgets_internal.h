@@ -91,6 +91,7 @@ struct widget_s_t {
     volatile     bool redraw_required;
     volatile     bool foreground;
     volatile     bool configured;
+    bool         static_content;
     union {
         vumeter_widget_t* vu;
         spmeter_widget_t* sp;
