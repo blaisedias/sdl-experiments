@@ -82,6 +82,8 @@ static const char* help_text=""
 " - showrects       : show widget draw rectangles when pointer is over them\n"
 " - showinputrects  : show widget input rectangles when pointer is over them\n"
 " - debugrects      : show widget draw_rectangles\n"
+"\n"
+" - screensavertimeout: timeout to screen saver in seconds"
 #if VOLUME_CALIB_LEVEL
 "\n"
 " - volcalib: emit volume calibration to /tmp/volume_levels.txt en"
@@ -100,10 +102,12 @@ static view_context_t* main_view = NULL;
 static view_context_t* np_views[MAX_NP_VIEWS];
 static volatile int np_view_indx=0;
 static volatile bool refresh_widget_contents = false;
+static volatile bool view_locked = false;
 // TODO make value configurable, if true, visualiser change actions
 // are propagated to all views
 static volatile bool propagate_visualiser_change = true;
 static SDL_sem* controller_sem;
+static int screensaver_timeout = 30*1000;
 
 static void my_render_backdrop(app_context_ptr app_ctx);
 static void my_render_foreground(app_context_ptr app_ctx);
@@ -145,16 +149,35 @@ static void invalid_args(const char* opt) {
 
 static void set_current_view(view_context_ptr new_view) {
     SDL_LockMutex(view_change_mutex);
-    view_context_ptr prev_view = __atomic_load_n(&current_view, __ATOMIC_ACQUIRE);
-    if (prev_view) {
-        widget_list_unload_media(prev_view->list, "./images");
+    if (!view_locked) {
+        view_context_ptr prev_view = __atomic_load_n(&current_view, __ATOMIC_ACQUIRE);
+        if (prev_view != new_view) {
+            if (prev_view) {
+                widget_list_unload_media(prev_view->list, "./images");
+            }
+            if (new_view) {
+                widget_list_load_media(new_view->list, "./images");
+            }
+            __atomic_store_n(&current_view, new_view, __ATOMIC_RELEASE);
+        }
     }
-    if (new_view) {
-        widget_list_load_media(new_view->list, "./images");
-    }
-    __atomic_store_n(&current_view, new_view, __ATOMIC_RELEASE);
     SDL_UnlockMutex(view_change_mutex);
 }
+
+static void lock_view(view_context_ptr new_view) {
+    SDL_LockMutex(view_change_mutex);
+    set_current_view(new_view);
+    view_locked = true;
+    SDL_UnlockMutex(view_change_mutex);
+}
+
+static void unlock_view(view_context_ptr new_view) {
+    SDL_LockMutex(view_change_mutex);
+    view_locked = false;
+    set_current_view(new_view);
+    SDL_UnlockMutex(view_change_mutex);
+}
+
 
 static view_context_ptr get_current_view(void) {
     return __atomic_load_n(&current_view, __ATOMIC_ACQUIRE);
@@ -335,6 +358,11 @@ int main(int argc, char** argv) {
         } else if (0 == strcmp(argv[i], "volcalib")) {
             fp_vol_calib=fopen("/tmp/volume_levels.txt", "w");
 #endif
+        } else if (0 == strcmp(argv[i], "screensavertimeout")) {
+            if (argc > i+1) {
+                screensaver_timeout=(atoi(argv[i+1])*1000);
+                i += 1;
+            }
         } else {
             puts(help_text);
             error_printf("Unknown command line option %d) %s\n", i, argv[i]);
@@ -415,7 +443,7 @@ void prev_np_view(void) {
 
 void select_np_view(void) {
     view_context_ptr view = get_current_view();
-    if (view == main_view) {
+    if (view == main_view || view == splash_view) {
         if (np_views[np_view_indx]) {
             set_current_view(np_views[np_view_indx]);
             refresh_widget_contents = true;
@@ -485,6 +513,70 @@ static view_context_t* load_json_view(const char* json_path, app_context_ptr app
     return vw;
 }
 
+static void destroy_view(view_context_t** pvc) {
+    view_context_t* vc = *pvc;
+    if (vc) {
+        destroy_widget_list(vc->list);
+        free(vc);
+        *pvc = NULL;
+    }
+}
+
+static void destroy_np_views() {
+    for(int ix = 0; ix < MAX_NP_VIEWS; ++ix) {
+        if(np_views[ix]) {
+            destroy_view(np_views+ix);
+        }
+    }
+}
+
+static int load_np_views(app_context_ptr app_ctx) {
+    int idx = 0;
+    view_context_t* new_np[MAX_NP_VIEWS];
+    memset(new_np, 0, sizeof(new_np));
+    if (json_files && strlen(json_files)) {
+        view_context_t* vw;
+        char *tmp = strdup(json_files);
+        char *json_file = tmp;
+        char *comma_p = NULL;
+        do {
+            comma_p = strchr(json_file, ',');
+            if (comma_p) {
+                *comma_p = 0;
+            }
+            vw = load_json_view(json_file, app_ctx);
+            if(vw) {
+               new_np[idx] = vw;
+            } else {
+                vw = load_json_view("placeholder.json", app_ctx);
+            }
+            ++idx;
+            if (comma_p) {
+                json_file = comma_p+1;
+            }
+        }while(comma_p);
+        free(tmp);
+    }
+
+    destroy_np_views();
+    memcpy(np_views, new_np, sizeof(np_views));
+    return idx;
+}
+
+static void reload_np_views(app_context_ptr app_ctx) {
+    view_context_ptr restore_view = __atomic_load_n(&current_view, __ATOMIC_ACQUIRE);
+    lock_view(splash_view);
+    bool current_view_is_np = false;
+    for (int ix=0; ix < MAX_NP_VIEWS; ++ix) {
+        current_view_is_np = current_view_is_np || np_views[ix] == restore_view;
+    } 
+    load_np_views(app_ctx);
+    if (current_view_is_np) {
+        restore_view = np_views[np_view_indx];
+    }
+    unlock_view(restore_view);
+}
+
 static int controller(app_context_ptr app_ctx) {
     app_wait_ready();
     sleep_milli_seconds(1000);
@@ -510,29 +602,8 @@ log_printf("starting controller\n");
         vumeter_dump_all_specs();
     }
 
-    if (json_files && strlen(json_files)) {
-        char *tmp = strdup(json_files);
-        char *json_file = tmp;
-        char *comma_p = NULL;
-        do {
-            comma_p = strchr(json_file, ',');
-            if (comma_p) {
-                *comma_p = 0;
-            }
-            vw = load_json_view(json_file, app_ctx);
-            if(vw) {
-               np_views[np_view_indx] = vw;
-                ++np_view_indx;
-            }
-            if (comma_p) {
-                json_file = comma_p+1;
-            }
-        }while(comma_p);
-        free(tmp);
-    }
-
-    if (np_view_indx > 1) {
-        app_set_multiple_views(app_ctx, np_view_indx > 1);
+    if (load_np_views(app_ctx) > 1) {
+        app_set_multiple_views(app_ctx, true);
     } else {
         for(int ix =0; ix < MAX_NP_VIEWS && propagate_visualiser_change; ++ix) {
             view_context_ptr pv = np_views[ix];
@@ -549,7 +620,6 @@ log_printf("starting controller\n");
     }
     np_view_indx = 0;
     set_current_view(np_views[np_view_indx]);
-//    set_current_view(main_view);
 
     //TODO select view when previously shutdown
     
@@ -605,18 +675,14 @@ log_printf("starting controller\n");
 //debug
 log_printf("ending controller\n");
     SDL_SemWait(controller_sem);
-    set_current_view(NULL);
-    for(int ix = 0; ix < MAX_NP_VIEWS; ++ix) {
-        if(np_views[ix]) {
-            destroy_widget_list(np_views[ix]->list);
-            free(np_views[ix]);
-            np_views[ix] = NULL;
-        }
-    }
-    if(main_view) {
-        destroy_widget_list(main_view->list);
-        free(main_view);
-    }
+    do {
+        lock_view(NULL);
+        sleep_milli_seconds(1000);
+    }while(__atomic_load_n(&current_view, __ATOMIC_ACQUIRE));
+    destroy_np_views();
+    destroy_view(&main_view);
+    destroy_view(&splash_view);
+    unlock_view(NULL);
     return 0;
 }
 
@@ -805,6 +871,9 @@ static void my_event_handler(app_context_ptr app_ctx, SDL_Event* eventp) {
                 case SDL_SCANCODE_MUTE:
                     // TODO
                     puts("TODO volume mute\n"); fflush(stdout);
+                    break;
+                case SDL_SCANCODE_F5:
+                    reload_np_views(app_ctx);
                     break;
                 default:
                     break;
@@ -1118,8 +1187,7 @@ log_printf("starting player_poll_loop\n");
                     if (view != main_view) {
                         if (notplaying_timer_start) {
                             // player is paused or stopped, and the switch to main view "timer" is running.
-                            // TODO: make timeout configurable
-                            if (get_milli_seconds() - notplaying_timer_start > 10000) {
+                            if (screensaver_timeout && get_milli_seconds() - notplaying_timer_start > screensaver_timeout) {
                                 dispatch_action(ACTION_MAIN_VIEW, 0);
                                 auto_switch_from_main_view = true;
                                 notplaying_timer_start = 0;
