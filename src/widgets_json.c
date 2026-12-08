@@ -82,7 +82,6 @@ typedef enum {
 // order of bar, pick, bar-start, bar-end should match slider_reosurce_ID_t enum
     JT_BAR,
     JT_PICK,
-    JT_BAR_START,
     JT_BAR_END,
     JT_WIDTH,
     JT_HEIGHT,
@@ -150,7 +149,6 @@ static const char* json_token_strings[]= {
 
     "bar",
     "pick",
-    "bar_start",
     "bar_end",
     "width",
     "height",
@@ -663,6 +661,7 @@ static void deserialise_one_widget(json_value* value, view_context_t* ctx) {
             {
                 widget = wdgt_type == WIDGET_SLIDER ? widget_create_slider(ctx) : widget_create_vslider(ctx);
                 widget_slider_define_interactive(widget, get_object_boolean_value(value, JT_INTERACTIVE, true));
+                deserialise_one_widget_generic(widget, value, ctx);
                 {
                     json_value* jrange = get_object_object_value(value, JT_RANGE);
                     if (jrange) {
@@ -696,24 +695,36 @@ static void deserialise_one_widget(json_value* value, view_context_t* ctx) {
                             json_printf("              %d img=%s\n", resid, get_object_string_value(jslider, JT_IMAGE, NULL));
                         }
 
+                        int def_w = 0;
+                        int def_h = 0;
                         if (wdgt_type == WIDGET_SLIDER) {
-                            if (get_object_value(jslider, JT_WIDTH)) {
-                                widget_slider_image_width(widget, resid, 
-                                        get_scaled_object_int_value(jslider, JT_WIDTH, 0));
-                                json_printf("              %d w=%d\n", resid, get_scaled_object_int_value(jslider, JT_WIDTH, 0));
+                            if (JT_BAR+resid == JT_BAR_END) {
+                                def_w = widget->rect.h / 9;
                             }
-                            widget_slider_image_height(widget, resid, 
-                                get_scaled_object_int_value(jslider, JT_HEIGHT, 0));
-                            json_printf("              %d h=%d\n", resid, get_scaled_object_int_value(jslider, JT_HEIGHT, 0));
-                        } else {
-                            if (get_object_value(jslider, JT_HEIGHT)) {
-                                widget_slider_image_height(widget, resid, 
-                                        get_scaled_object_int_value(jslider, JT_HEIGHT, 0));
-                                json_printf("              %d h=%d\n", resid, get_scaled_object_int_value(jslider, JT_HEIGHT, 0));
+                            if (JT_BAR+resid == JT_PICK) {
+                                def_w = widget->rect.h;
+                                def_h = widget->rect.h;
                             }
                             widget_slider_image_width(widget, resid, 
-                                get_scaled_object_int_value(jslider, JT_WIDTH, 0));
-                            json_printf("              %d w=%d\n", resid, get_scaled_object_int_value(jslider, JT_WIDTH, 0));
+                                    get_scaled_object_int_value(jslider, JT_WIDTH, def_w));
+                            json_printf("              %d w=%d\n", resid, get_scaled_object_int_value(jslider, JT_WIDTH, def_w));
+                            widget_slider_image_height(widget, resid, 
+                                get_scaled_object_int_value(jslider, JT_HEIGHT, def_h));
+                            json_printf("              %d h=%d\n", resid, get_scaled_object_int_value(jslider, JT_HEIGHT, def_h));
+                        } else {
+                            if (JT_BAR+resid == JT_BAR_END) {
+                                def_h = widget->rect.w / 9;
+                            }
+                            if (JT_BAR+resid == JT_PICK) {
+                                def_w = widget->rect.w;
+                                def_h = widget->rect.w;
+                            }
+                            widget_slider_image_height(widget, resid, 
+                                    get_scaled_object_int_value(jslider, JT_HEIGHT, def_h));
+                            json_printf("              %d h=%d\n", resid, get_scaled_object_int_value(jslider, JT_HEIGHT, def_h));
+                            widget_slider_image_width(widget, resid, 
+                                get_scaled_object_int_value(jslider, JT_WIDTH, def_w));
+                            json_printf("              %d w=%d\n", resid, get_scaled_object_int_value(jslider, JT_WIDTH, def_w));
                         }
                     }
                 }

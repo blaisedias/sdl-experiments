@@ -86,10 +86,10 @@
             "text": {
                 "location": {
                     "position": {
-                        "x": 50,
-                        "w": -50,
-                        "y": -54,
-                        "h": 25
+                        "x": 70,
+                        "w": -70,
+                        "y": -56,
+                        "h": 24
                     }
                 },
                 "content": "audio meta data",
@@ -106,9 +106,9 @@
             "text": {
                 "location": {
                     "position": {
-                        "x": 400,
+                        "x": 500,
                         "w": -1,
-                        "y": -15,
+                        "y": -14,
                         "h": 15
                     }
                 },
@@ -127,8 +127,8 @@
             "vumeter": {
                 "location": {
                     "position": {
-                        "y": 110,
-                        "h": -64
+                        "y": 105,
+                        "h": -57
                     }
                 },
                 "select" : "PurpleTastic2Transparent",
@@ -261,9 +261,9 @@
                 "location": {
                     "position": {
                         "x": 10,
-                        "w": 70,
-                        "y": -50,
-                        "h": 50
+                        "w": 60,
+                        "y": -38,
+                        "h": 24
                     }
                 },
                 "content": "start",
@@ -281,10 +281,10 @@
             "text": {
                 "location": {
                     "position": {
-                        "x": -80,
-                        "w": 70,
-                        "y": -50,
-                        "h": 50
+                        "x": -69,
+                        "w": 60,
+                        "y": -38,
+                        "h": 24
                     }
                 },
                 "content": "end",
@@ -302,19 +302,17 @@
             "slider": {
                 "location": {
                     "position": {
-                        "x": 85,
-                        "y": -50,
-                        "w": -85,
-                        "h": 50
+                        "x": 70,
+                        "y": -32,
+                        "w": -70,
+                        "h": 18
                     }
                 },
                 "interactive": true,
                 "pick": {
                     "image": [
                         "./images/sd/slider-pick-circle.png"
-                    ],
-                    "width": 16,
-                    "height": 16
+                    ]
                 },
                 "bar": {
                     "image": [
@@ -322,19 +320,11 @@
                         "./images/sd/slider-bar-empty.png"
                     ]
                 },
-                "bar_start": {
-                    "image": [
-                        "./images/sd/slider-bar-left-end.png",
-                        "./images/sd/slider-bar-left-end-empty.png"
-                    ],
-                    "width": 2
-                },
                 "bar_end": {
                     "image": [
-                        "./images/sd/slider-bar-right-end.png",
-                        "./images/sd/slider-bar-right-end-empty.png"
-                    ],
-                    "width": 2
+                        "./images/sd/slider-bar-end.png",
+                        "./images/sd/slider-bar-end-empty.png"
+                    ]
                 },
                 "range": {
                     "start": 0,

@@ -62,7 +62,6 @@ typedef enum {
 typedef enum {
     SLIDER_BAR,
     SLIDER_PICK,
-    SLIDER_BAR_START,
     SLIDER_BAR_END,
     SLIDER_RESOURCE_COUNT
 }slider_reosurce_ID_t;
