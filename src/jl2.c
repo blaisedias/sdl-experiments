@@ -522,7 +522,7 @@ static void destroy_view(view_context_t** pvc) {
     }
 }
 
-static void destroy_np_views() {
+static void destroy_np_views(void) {
     for(int ix = 0; ix < MAX_NP_VIEWS; ++ix) {
         if(np_views[ix]) {
             destroy_view(np_views+ix);
