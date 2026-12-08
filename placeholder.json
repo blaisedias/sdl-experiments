@@ -1,0 +1,28 @@
+{
+    "screen" : {
+        "comment" : "values are scaled to match",
+        "x": 0,
+        "y": 0,
+        "w": 800,
+        "h": 480
+    },
+    "widgets": [
+        {
+            "image": {
+                "location": {
+                    "position": {
+                        "x": 200,
+                        "y": 40,
+                        "w": -200,
+                        "h": -40
+                    }
+                },
+                "image": "./images/load-failed.png",
+                "image_scaling": "fit",
+                "focus_enable": false,
+                "static": true,
+                "action": "next-nowplaying-view"
+            }
+        }
+    ]
+}
