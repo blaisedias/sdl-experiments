@@ -1,0 +1,35 @@
+slider images with white space:
+
+hd/slider-bar-empty.png PNG 1024x1024 1024x1024+0+0 16-bit sRGB 8631B 0.000u 0:00.000
+hd/slider-bar-left-end-empty.png PNG 42x1024 42x1024+0+0 8-bit Grayscale Gray 955B 0.000u 0:00.000
+hd/slider-bar-left-end.png PNG 42x1024 42x1024+0+0 16-bit sRGB 1338B 0.000u 0:00.000
+hd/slider-bar.png PNG 1024x1024 1024x1024+0+0 16-bit sRGB 8628B 0.000u 0:00.000
+hd/slider-bar-right-end-empty.png PNG 42x1024 42x1024+0+0 16-bit sRGB 1442B 0.000u 0:00.000
+hd/slider-bar-right-end.png PNG 42x1024 42x1024+0+0 16-bit sRGB 1248B 0.000u 0:00.000
+hd/slider-bar-yellow.png PNG 1024x1024 1024x1024+0+0 16-bit sRGB 8588B 0.000u 0:00.000
+hd/slider-pick-circle.png PNG 342x1024 342x1024+0+0 16-bit sRGB 9252B 0.000u 0:00.000
+hd/vslider-bar-bottom-end-empty.png PNG 1024x42 1024x42+0+0 16-bit sRGB 1843B 0.000u 0:00.000
+hd/vslider-bar-bottom-end.png PNG 1024x42 1024x42+0+0 16-bit sRGB 1726B 0.000u 0:00.000
+hd/vslider-bar-empty.png PNG 1024x1024 1024x1024+0+0 16-bit sRGB 11052B 0.000u 0:00.000
+hd/vslider-bar.png PNG 1024x1024 1024x1024+0+0 16-bit sRGB 11044B 0.000u 0:00.000
+hd/vslider-bar-top-end-empty.png PNG 1024x42 1024x42+0+0 8-bit sRGB 1237B 0.000u 0:00.000
+hd/vslider-bar-top-end.png PNG 1024x42 1024x42+0+0 16-bit sRGB 1737B 0.000u 0:00.000
+
+
+sd/slider-bar-empty.png PNG 128x128 128x128+0+0 8-bit Grayscale Gray 409B 0.000u 0:00.000
+sd/slider-bar-left-end-empty.png PNG 5x128 5x128+0+0 8-bit Grayscale Gray 402B 0.000u 0:00.000
+sd/slider-bar-left-end.png PNG 5x128 5x128+0+0 8-bit Grayscale Gray 398B 0.000u 0:00.000
+sd/slider-bar.png PNG 128x128 128x128+0+0 8-bit Grayscale Gray 407B 0.000u 0:00.000
+sd/slider-bar-right-end-empty.png PNG 5x128 5x128+0+0 8-bit Grayscale Gray 414B 0.000u 0:00.000
+sd/slider-bar-right-end.png PNG 5x128 5x128+0+0 8-bit Grayscale Gray 399B 0.000u 0:00.000
+sd/slider-bar-yellow.png PNG 128x128 128x128+0+0 8-bit sRGB 399B 0.000u 0:00.000
+sd/slider-pick-circle.png PNG 43x128 43x128+0+0 8-bit Grayscale Gray 1162B 0.000u 0:00.000
+sd/vslider-bar-bottom-end-empty.png PNG 128x5 128x5+0+0 8-bit sRGB 1145B 0.000u 0:00.000
+sd/vslider-bar-bottom-end.png PNG 128x5 128x5+0+0 8-bit sRGB 1127B 0.000u 0:00.000
+sd/vslider-bar-empty.png PNG 128x128 128x128+0+0 8-bit sRGB 1368B 0.000u 0:00.000
+sd/vslider-bar.png PNG 128x128 128x128+0+0 8-bit sRGB 1357B 0.000u 0:00.000
+sd/vslider-bar-top-end-empty.png PNG 128x5 128x5+0+0 8-bit sRGB 451B 0.000u 0:00.000
+sd/vslider-bar-top-end.png PNG 128x5 128x5+0+0 8-bit sRGB 1132B 0.000u 0:00.000
+
+Sliders with whitspace copied to hd/slider-ws
+slider-pick-circle cropped to content == 342x342 - resized to 352x352
