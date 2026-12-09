@@ -963,6 +963,13 @@ lyrion_player_ptr get_player(void) {
     return player;
 }
 
+static widget_t* get_view_widget_list_tail(view_context_ptr view) {
+    if (view) {
+        return widget_list_tail(view->list);
+    }
+    return NULL;
+}
+
 static int player_poll_loop(app_context_ptr app_ctx) {
     player_mode_t   player_mode = PLAYER_MODE_UNDEFINED;
     // "switch to main screen timer" value.
@@ -987,9 +994,15 @@ static int player_poll_loop(app_context_ptr app_ctx) {
 //debug
 log_printf("starting player_poll_loop\n");
     unsigned fps = 0;
+    long sleep_time = 8;
 
+    view_context_ptr view = NULL;
     while(app_running(app_ctx)) {
-        sleep_milli_seconds(500);
+        if (view != get_current_view()) {
+            // view has changed, refresh widget contents
+            view = get_current_view();
+            refresh_widget_contents = true;
+        }
         // ensure that the player is initialised - if possible, nop if the player is initialised
         if (poll_player(player, &pts) || refresh_widget_contents) {
             refresh_widget_contents = false;
@@ -1015,9 +1028,7 @@ log_printf("starting player_poll_loop\n");
                 }
             }
 
-            view_context_ptr view = get_current_view();
-            if (view) {
-            for(widget_t* t = widget_list_tail(view->list); t != NULL; t = widget_list_prev(view->list, t)) {
+            for(widget_t* t = get_view_widget_list_tail(view); t != NULL; t = widget_list_prev(view->list, t)) {
                 const char* player_value_key = widget_get_player_value_key(t);
                 const char* player_range_value_key = widget_get_player_range_value_key(t);
                 widget_type_t wtype = widget_get_type(t);
@@ -1081,7 +1092,6 @@ log_printf("starting player_poll_loop\n");
                     }
                 }
             }
-            }
             player_sprintf(player, buffer, sizeof(buffer), "{playlist_cur_index}{TITLE}{ARTIST}{ALBUM_OR_REMOTE_TITLE}");
             uint64_t new_sig = compute_player_hash(buffer);
 //            player_sprintf(player, buffer, sizeof(buffer), "Title:{TITLE} Artist:{ARTIST} Album:{ALBUM_OR_REMOTE_TITLE}");
@@ -1128,20 +1138,20 @@ log_printf("starting player_poll_loop\n");
         int duration = pvalue.integer;
         get_player_value(player, &pvalue, "time");
         int elapsed = pvalue.integer;
-//        fprintf(stderr, "%d %d:%02d/%d:%02d %d:%02d fps:%u                          \r", volume,
-//                elapsed/60, elapsed%60,
-//                duration/60, duration%60,
-//                (elapsed-duration)/60, abs((elapsed-duration)%60),
-//                app_ctx->workspace.reported_fps
-//                );
-//        fflush(stderr);
+#if 0        
+        fprintf(stderr, "%d %d:%02d/%d:%02d %d:%02d fps:%u                          \r", volume,
+                elapsed/60, elapsed%60,
+                duration/60, duration%60,
+                (elapsed-duration)/60, abs((elapsed-duration)%60),
+                app_ctx->workspace.reported_fps
+                );
+        fflush(stderr);
+#endif
         if (fps != app_ctx->workspace.reported_fps) {
             profile_printf("fps:%u\n", app_ctx->workspace.reported_fps);
             fps = app_ctx->workspace.reported_fps;
         }
-        view_context_ptr view = get_current_view();
-        if (view) {
-        for(widget_t* t = widget_list_tail(view->list); t != NULL; t = widget_list_prev(view->list, t)) {
+        for(widget_t* t = get_view_widget_list_tail(view); t != NULL; t = widget_list_prev(view->list, t)) {
             const char* player_value_key = widget_get_player_value_key(t);
             const char* runtime_value_key = widget_get_runtime_value_key(t);
             widget_type_t wtype = widget_get_type(t);
@@ -1215,7 +1225,8 @@ log_printf("starting player_poll_loop\n");
                     break;
             }
         }
-        }
+        sleep_milli_seconds(sleep_time);
+        sleep_time= MIN(500, sleep_time*2);
     }
     close_local_player(player);
     player = NULL;
