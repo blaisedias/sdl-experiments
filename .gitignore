@@ -3,6 +3,7 @@ obj/
 lib/
 bin/
 dep/
+generated/
 *.d
 *.xcf
 *.svg
