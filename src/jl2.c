@@ -21,6 +21,7 @@
 #include "nowplaying.h"
 #include "audio_volume.h"
 #include "conversion.h"
+#include "file_enumerator.h"
 
 #if VOLUME_CALIB_LEVEL
 FILE* fp_vol_calib;
@@ -46,7 +47,6 @@ static const char* help_text=""
 " - max_secs <count> : time to run before terminating, infinite if not specified\n"
 " - cycle <count> : number of seconds before cycling to the next the VU Meter\n"
 "\n"  
-" - vu <path-to-vu-meter-json-file> : load VU meters defined in json file\n"
 " - vusamples <samples_KiB> : Number of samples used to calculate volume level\n"
 "\n"
 " - json: comma seperated list of view json files, default: npvu.json,npvularge.json,npvuartwork.json\n"
@@ -90,7 +90,7 @@ static const char* help_text=""
 #endif
 "\n";  
 
-static const char *json_files = "npvu.json,npvu-nc.json,npvularge.json,npvuartwork.json";
+static const char *json_files;
 static bool dump_vu = false;
 static bool monitor_tcache = false;
 static int vusamples_KiB = 1;
@@ -120,8 +120,6 @@ static void select_splash_view(void);
 
 static SDL_mutex* view_change_mutex;
 
-static int num_vumeter_json_files;
-const char* vumeter_json_files[100];
 
 static app_context_t app_context = {
 //        .window = NULL,
@@ -319,15 +317,6 @@ int main(int argc, char** argv) {
                 vumeter_set_profile_level(atoi(argv[i+1]));
                 i += 1;
             }
-        } else if (0 == strcmp(argv[i], "vu")) {
-            if (argc > i+1) {
-                vumeter_json_files[num_vumeter_json_files] = argv[i+1];
-                ++num_vumeter_json_files;
-//                if (!vumeter_load_from_json_file(argv[i+1])) {
-//                    error_printf("Failed to load VU meters from %s\n", argv[i+1]);
-//                }
-                i += 1;
-            }
         } else if (0 == strcmp(argv[i], "vusamples")) {
             if (argc > i+1) {
                 vusamples_KiB = atoi(argv[i+1]);
@@ -381,7 +370,7 @@ int main(int argc, char** argv) {
     if (app_initialize(&app_context, WINDOW_TITLE)) {
         app_cleanup(&app_context, EXIT_FAILURE);
     }
-    splash_view = load_json_view("splash.json", &app_context);
+    splash_view = load_json_view("views/splash.json", &app_context);
     select_splash_view();
 
     app_render_loop(&app_context);
@@ -548,7 +537,8 @@ static int load_np_views(app_context_ptr app_ctx) {
             if(vw) {
                new_np[idx] = vw;
             } else {
-                vw = load_json_view("placeholder.json", app_ctx);
+                error_printf("Failed to load view %s\n", json_file);
+                vw = load_json_view("views/placeholder.json", app_ctx);
             }
             ++idx;
             if (comma_p) {
@@ -556,8 +546,22 @@ static int load_np_views(app_context_ptr app_ctx) {
             }
         }while(comma_p);
         free(tmp);
+    } else {
+        for(file_enumerator_t* fe = file_enumerator_start("^np.*\\.json$", "views", 0, &fe);
+                file_enumerator_available(fe);
+                file_enumerator_next(fe)) {
+            view_context_t* vw;
+            const char *json_file = file_enumerator_get(fe);
+            vw = load_json_view(json_file, app_ctx);
+            if(vw) {
+               new_np[idx] = vw;
+            } else {
+                error_printf("Failed to load view %s\n", json_file);
+                vw = load_json_view("views/placeholder.json", app_ctx);
+            }
+            ++idx;
+        }
     }
-
     destroy_np_views();
     memcpy(np_views, new_np, sizeof(np_views));
     return idx;
@@ -587,17 +591,20 @@ log_printf("starting controller\n");
     if (endtime) {
         endtime += get_milli_seconds();
     }
-    view_context_t* vw = load_json_view("main.json", app_ctx);
+    view_context_t* vw = load_json_view("views/main.json", app_ctx);
     if(NULL == vw) {
         exit(EXIT_FAILURE);
     }
     main_view = vw;
-    for (int ix=0; ix < num_vumeter_json_files; ++ix) {
-        if(!vumeter_load_from_json_file(vumeter_json_files[ix])) {
-            error_printf("Failed to load VU meters from %s\n", vumeter_json_files[ix]);
+
+    for(file_enumerator_t* fe = file_enumerator_start("^indexed-meta\\.json$", "VUMeters", 0, &fe);
+            file_enumerator_available(fe);
+            file_enumerator_next(fe)) {
+        const char* json_file = file_enumerator_get(fe);
+        if(!vumeter_load_from_json_file(json_file)) {
+            error_printf("Failed to load VU meters from %s\n", json_file);
         }
     }
-
     if (dump_vu) {
         vumeter_dump_all_specs();
     }

@@ -125,6 +125,7 @@ JL2_OBJS =  \
 		  $(OBJ_DIR)/slider_widget.o \
 		  $(OBJ_DIR)/vumeter_widget.o \
 		  $(OBJ_DIR)/vumeter_enum.o \
+		  $(OBJ_DIR)/file_enumerator.o \
 
 $(BIN_DIR)/jl2 : $(OBJ_DIR)/jl2.o $(JL2_OBJS) | $(BIN_DIR)
 	$(CC) $(CF) $(INCLUDES-CITYHASH)  -o $(@) $^ $(LIBDIRS) $(LIBS)
