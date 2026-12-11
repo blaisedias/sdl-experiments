@@ -108,6 +108,9 @@ typedef enum {
     JT_SYNC_ON_ACTION,
 
     JT_STATIC,
+
+    JT_NAME,
+    JT_ORDER,
     JT_END,
 
 } json_token;
@@ -176,6 +179,9 @@ static const char* json_token_strings[]= {
     "sync_on_action",
 
     "static",
+
+    "name",
+    "order",
 
     "",
 };
@@ -287,6 +293,17 @@ static const char* get_object_string_value(json_value* value, json_token jt, con
     value = get_object_value(value, jt);
     if (value && value->type == json_string) {
             return value->u.string.ptr;
+    }
+    return default_value;
+}
+
+static const char* get_object_string_value_dup(json_value* value, json_token jt, const char* default_value) {
+    value = get_object_value(value, jt);
+    if (value && value->type == json_string) {
+            return strdup(value->u.string.ptr);
+    }
+    if (default_value) {
+        return strdup(default_value);
     }
     return default_value;
 }
@@ -794,7 +811,9 @@ int deserialise_json(const char* json_str, const size_t len, view_context_t* ctx
         error_printf("deserialise_json: failed to parse json string\n");
         return EXIT_FAILURE;
     }
-
+    
+    ctx->order = get_object_int_value(value, JT_ORDER, 0);
+    ctx->name = get_object_string_value_dup(value, JT_NAME, "-");
     json_printf("view {%d,%d,%d,%d}\n",
             ctx->app->window_rect.x,
             ctx->app->window_rect.y,

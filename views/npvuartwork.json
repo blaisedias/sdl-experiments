@@ -6,6 +6,8 @@
         "w": 800,
         "h": 480
     },
+    "name": "VUMeter + artwork",
+    "order": 400,
     "widgets": [
         {
             "image": {

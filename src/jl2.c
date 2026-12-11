@@ -506,6 +506,9 @@ static void destroy_view(view_context_t** pvc) {
     view_context_t* vc = *pvc;
     if (vc) {
         destroy_widget_list(vc->list);
+        if (vc->name) {
+            FREE(vc->name);
+        }
         free(vc);
         *pvc = NULL;
     }
@@ -517,6 +520,10 @@ static void destroy_np_views(void) {
             destroy_view(np_views+ix);
         }
     }
+}
+
+static int cmp_view_order(const void* va, const void* vb) {
+    return (*(const view_context_t**)va)->order - (*(const view_context_t**)vb)->order;
 }
 
 static int load_np_views(app_context_ptr app_ctx) {
@@ -562,6 +569,7 @@ static int load_np_views(app_context_ptr app_ctx) {
             ++idx;
         }
     }
+    qsort(new_np, (size_t)idx, sizeof(np_views[0]), cmp_view_order);
     destroy_np_views();
     memcpy(np_views, new_np, sizeof(np_views));
     return idx;

@@ -6,6 +6,8 @@
         "w": 800,
         "h": 480
     },
+    "name": "Large VUMeter",
+    "order": 300,
     "widgets": [
         {
             "image": {

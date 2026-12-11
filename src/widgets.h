@@ -166,6 +166,8 @@ typedef struct widget_list_s_t widget_list_t;
 struct view_context_s_t {
     app_context_ptr     app;
     widget_list_t*      list;
+    const char*         name;
+    int                 order;
 };
 
 widget_list_t* create_widget_list(view_context_t* view);

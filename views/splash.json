@@ -6,6 +6,7 @@
         "w": 800,
         "h": 480
     },
+    "name": "splash",
     "widgets": [
         {
             "image": {
