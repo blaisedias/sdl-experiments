@@ -4,7 +4,6 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <stdlib.h>
-#include <stdbool.h>
 #include <linux/limits.h>
 #include <regex.h>
 #include "file_enumerator.h"
@@ -27,10 +26,10 @@ struct file_enumerator_s {
     regmatch_t          regmatch[1];
 };
 
-static bool ff_enter(file_enumerator_t* ffe) {
+static int ff_enter(file_enumerator_t* ffe) {
     if (NULL == ffe 
             || (ffe->max_depth && ffe->depth >= ffe->max_depth)) {
-        return false;
+        return 0;
     }
     ff_iter_t* ffi = calloc(1, sizeof(*ffi));
     if (ffi) {
@@ -38,7 +37,7 @@ static bool ff_enter(file_enumerator_t* ffe) {
         if (NULL == ffi->dp) {
             fprintf(stderr,"cannot open directory: %s\n", ffe->path);
             free(ffi);
-            return false;
+            return 0;
         }
         ffi->restore_index = strlen(ffe->path);
         ffe->path[ffi->restore_index] = '/';
@@ -48,7 +47,7 @@ static bool ff_enter(file_enumerator_t* ffe) {
         ffe->ffi = ffi;
         ++ffe->depth;
     }
-    return true;
+    return 1;
 }
 
 static void ff_leave(file_enumerator_t* ffe) {
@@ -96,11 +95,11 @@ const char* file_enumerator_next(file_enumerator_t* ffe) {
     return NULL;
 }
 
-bool file_enumerator_available(file_enumerator_t* ffe) {
+int file_enumerator_available(file_enumerator_t* ffe) {
     if (ffe) {
         return ffe->ffi != NULL;
     }
-    return false;
+    return 0;
 }
 
 const char* file_enumerator_get(file_enumerator_t* ffe) {
