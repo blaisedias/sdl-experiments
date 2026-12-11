@@ -1,0 +1,259 @@
+{
+    "Authors":  [
+        {
+            "Github": "https://github.com/blaisedias/",
+            "Github": "https://github.com/blaisedias/",
+            "Content": "chevron and circular LED surround",
+            "License": "CC-BY-SA-4.0"
+        }
+    ],
+    "License": "See Authors",
+    "kind": "vumeter",
+    "vutype": "compose2",
+    "format": "associative",
+    "format_version": 0,
+    "#volume_levels": [
+        "equivalent to number of frames,",
+        "0 counts as a volume level, so when volume_levels=50 the max volume level is 49"
+    ],
+    "volume_levels": 49,
+    "#dimensions": [
+        "unscaled width and height of the vumeter",
+        "for this vu meter:",
+        "width  = left_margin + dial_width + spacing + dial_width + right_margin",
+        "       = 50          + 2000       + 100     + 2000       + 50          ",
+        "       = 4150",
+        "height = 2000"
+    ],
+    "layout" : {
+        "w": 4150,
+        "h": 2000,
+        "left": {
+                "x": 50,
+                "y": 0,
+                "w": 2000,
+                "h": 2000
+        },
+        "right": {
+                "x": 2100,
+                "y": 0,
+                "w": 2000,
+                "h": 2000
+        },
+        "channel_arrangement": "horizontal"
+    },
+    "#files": [
+        "The set of images required to render this VU-Meter"
+    ],
+    "files": [
+    ],
+    "#resources" :[
+        "associative array of image resources"
+    ],
+    "resources": {
+        "led_cyan_off": "led-cyan-off.png",
+        "led_cyan": "led-cyan.png",
+        "led_orange": "led-orange.png",
+        "led_red": "led-red.png",
+        "led_orange_off": "led-orange-off.png",
+        "led_red_off": "led-red-off.png"
+    },
+    "rotaries": {
+        "led_cyan_off": {
+            "enclosure": { "w": 2000, "h": 2000 }, "axle": { "x": 1000, "y": 1000 }, "bearing": { "x": 48, "y": -890, "w": 96, "h": 112 },
+            "resource": "led_cyan_off"
+        },
+        "led_cyan": {
+            "enclosure": { "w": 2000, "h": 2000 }, "axle": { "x": 1000, "y": 1000 }, "bearing": { "x": 48, "y": -890, "w": 96, "h": 112 },
+            "resource": "led_cyan"
+        },
+        "led_orange_off": {
+            "enclosure": { "w": 2000, "h": 2000 }, "axle": { "x": 1000, "y": 1000 }, "bearing": { "x": 48, "y": -890, "w": 96, "h": 112 },
+            "resource": "led_orange_off"
+        },
+        "led_orange": {
+            "enclosure": { "w": 2000, "h": 2000 }, "axle": { "x": 1000, "y": 1000 }, "bearing": { "x": 48, "y": -890, "w": 96, "h": 112 },
+            "resource": "led_orange"
+        },
+        "led_red_off": {
+            "enclosure": { "w": 2000, "h": 2000 }, "axle": { "x": 1000, "y": 1000 }, "bearing": { "x": 48, "y": -890, "w": 96, "h": 112 },
+            "resource": "led_red_off"
+        },
+        "led_red": {
+            "enclosure": { "w": 2000, "h": 2000 }, "axle": { "x": 1000, "y": 1000 }, "bearing": { "x": 48, "y": -890, "w": 96, "h": 112 },
+            "resource": "led_red"
+        }
+    },
+    "#placement": [
+        "placement is an associative array of image aliases to coordinates",
+        "each placement specifies where an image associated with an alias will be rendered",
+        "Format: ",
+        "alias: { x-coordinate, y-coordinate} "
+    ],
+    "placement": {
+        "$ROTATION_SEQUENCE" : [
+            {"prefix": "LEDCYANOFF-R-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 1.875, "angle_step": -3.75, "rotary": "led_cyan_off"},
+            {"prefix": "LEDCYANOFF-L-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": -1.875, "angle_step": 3.75, "rotary": "led_cyan_off"},
+            {"prefix": "LEDCYANOFF-RR-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 0.0, "angle_step": -3.75, "rotary": "led_cyan_off"},
+            {"prefix": "LEDCYANOFF-LL-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": 0.0, "angle_step": 3.75, "rotary": "led_cyan_off"},
+
+            {"prefix": "LEDORANGEOFF-R-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 1.875, "angle_step": -3.75, "rotary": "led_orange_off"},
+            {"prefix": "LEDORANGEOFF-L-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": -1.875, "angle_step": 3.75, "rotary": "led_orange_off"},
+            {"prefix": "LEDORANGEOFF-RR-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 0.0, "angle_step": -3.75, "rotary": "led_orange_off"},
+            {"prefix": "LEDORANGEOFF-LL-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": 0.0, "angle_step": 3.75, "rotary": "led_orange_off"},
+
+            {"prefix": "LEDREDOFF-R-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 1.875, "angle_step": -3.75, "rotary": "led_red_off"},
+            {"prefix": "LEDREDOFF-L-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": -1.875, "angle_step": 3.75, "rotary": "led_red_off"},
+            {"prefix": "LEDREDOFF-RR-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 0.0, "angle_step": -3.75, "rotary": "led_red_off"},
+            {"prefix": "LEDREDOFF-LL-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": 0.0, "angle_step": 3.75, "rotary": "led_red_off"},
+
+
+            {"prefix": "LEDCYAN-R-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 1.875, "angle_step": -3.75, "rotary": "led_cyan"},
+            {"prefix": "LEDCYAN-L-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": -1.875, "angle_step": 3.75, "rotary": "led_cyan"},
+            {"prefix": "LEDCYAN-RR-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 0.0, "angle_step": -3.75, "rotary": "led_cyan"},
+            {"prefix": "LEDCYAN-LL-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": 0.0, "angle_step": 3.75, "rotary": "led_cyan"},
+
+            {"prefix": "LEDORANGE-R-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 1.875, "angle_step": -3.75, "rotary": "led_orange"},
+            {"prefix": "LEDORANGE-L-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": -1.875, "angle_step": 3.75, "rotary": "led_orange"},
+            {"prefix": "LEDORANGE-RR-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 0.0, "angle_step": -3.75, "rotary": "led_orange"},
+            {"prefix": "LEDORANGE-LL-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": 0.0, "angle_step": 3.75, "rotary": "led_orange"},
+
+            {"prefix": "LEDRED-R-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 1.875, "angle_step": -3.75, "rotary": "led_red"},
+            {"prefix": "LEDRED-L-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": -1.875, "angle_step": 3.75, "rotary": "led_red"},
+            {"prefix": "LEDRED-RR-", "x":0, "y": 0, "start":0, "end": 48, "start_angle": 0.0, "angle_step": -3.75, "rotary": "led_red"},
+            {"prefix": "LEDRED-LL-", "x":0, "y": 0, "flip":"H", "start":0, "end": 48, "start_angle": 0.0, "angle_step": 3.75, "rotary": "led_red"}
+        ]
+    },
+    "#compositions*":[
+        "associative array with keys",
+        "The contents of each key must be objects which are associative arrays with keys",
+        "'render_op' : one of 'single', 'aggregate', 'aggregate-off'",
+        "   'static' => all placements are rendered regardless of volume_type anf volume level",
+        "               rendering is fixed (static) as opposed to dynamic (changes with audio volume level)",
+        "   'single' => only render the placement matching the volume level",
+        "   'aggregate' => render all placements upto the volume level",
+        "   'aggregate-off' => render all placements beyond the volume level",
+        "'volume_type' : one of ",
+        "       'sampled': volume levels are rendered to match sampled values",
+        "       'peak-hold+sampled'  : peak volume level is held for a brief time and rendered in non-aggregated manner,",
+        "                 lower volume levels are rendered to match sampled values",
+        "       'decay' : (default) volume levels follows peak volume level decaying at configured rate, if lower",
+        "       'peak-hold+decay' : peak volume level is held for a brief time and rendered in non-aggregated manner,",
+        "                      lower volume levels follows peak volume level decaying at configured rate",
+        "       Notes: ",
+        "         1) decay is for use with VU Meters simulating analog VU Meters with needles",
+        "         2) hold is for use with digital VU Meters, where multiple volume levels can be rendered in a frame",
+        "         3) if peak is not set then volume levels are rendered to match sampled values",
+        "'placements': an associative arrays of volume level to placements",
+        "'render_op' and 'placements' are REQUIRED",
+        " volume_type is optional:",
+        "   - defaults to 'sampled'",
+        "   - is ignored when the value 'render_op' is 'static'",
+        "Notes:  Each non static object does not have to contain placement references for each volume level",
+        "           However the combination of objects SHOULD contain placement references for each volume level"
+    ],
+    "compositions": {
+        "OFF-L": {
+            "render_op": "static",
+            "placements": {
+                "$SEQUENCE": [
+                    { "start": 1,  "end": 36, "value": "LEDCYANOFF-L-{index}"},
+                    { "start": 37,  "end": 42, "value": "LEDORANGEOFF-L-{index}"},
+                    { "start": 43,  "end": 48, "value": "LEDREDOFF-L-{index}"}
+                ]
+            }
+        },
+        "OFF-R": {
+            "render_op": "static",
+            "placements": {
+                "$SEQUENCE": [
+                    { "start": 1,  "end": 36, "value": "LEDCYANOFF-R-{index}"},
+                    { "start": 37,  "end": 42, "value": "LEDORANGEOFF-R-{index}"},
+                    { "start": 43,  "end": 48, "value": "LEDREDOFF-R-{index}"}
+                ]
+            }
+        },
+        "OFF-LL": {
+            "render_op": "static",
+            "placements": {
+                "$SEQUENCE": [
+                    { "start": 1,  "end": 36, "value": "LEDCYANOFF-LL-{index}"},
+                    { "start": 37,  "end": 42, "value": "LEDORANGEOFF-LL-{index}"},
+                    { "start": 43,  "end": 47, "value": "LEDREDOFF-LL-{index}"}
+                ]
+            }
+        },
+        "OFF-RR": {
+            "render_op": "static",
+            "placements": {
+                "$SEQUENCE": [
+                    { "start": 1,  "end": 36, "value": "LEDCYANOFF-RR-{index}"},
+                    { "start": 37,  "end": 42, "value": "LEDORANGEOFF-RR-{index}"},
+                    { "start": 43,  "end": 47, "value": "LEDREDOFF-RR-{index}"}
+                ]
+            }
+        },
+        "ON-L": {
+            "render_op": "aggregate",
+            "volume_type" : "peak-hold+sampled",
+            "placements": {
+                "$SEQUENCE": [
+                    { "start": 1,  "end": 36, "value": "LEDCYAN-L-{index}"},
+                    { "start": 37,  "end": 42, "value": "LEDORANGE-L-{index}"},
+                    { "start": 43,  "end": 48, "value": "LEDRED-L-{index}"}
+                ]
+            }
+        },
+        "ON-R": {
+            "render_op": "aggregate",
+            "volume_type" : "peak-hold+sampled",
+            "placements": {
+                "$SEQUENCE": [
+                    { "start": 1,  "end": 36, "value": "LEDCYAN-R-{index}"},
+                    { "start": 37,  "end": 42, "value": "LEDORANGE-R-{index}"},
+                    { "start": 43,  "end": 48, "value": "LEDRED-R-{index}"}
+                ]
+            }
+        },
+        "ON-LL": {
+            "render_op": "aggregate",
+            "volume_type" : "peak-hold+sampled",
+            "placements": {
+                "$SEQUENCE": [
+                    { "start": 1,  "end": 36, "value": "LEDCYAN-LL-{index}"},
+                    { "start": 37,  "end": 42, "value": "LEDORANGE-LL-{index}"},
+                    { "start": 43,  "end": 47, "value": "LEDRED-LL-{index}"}
+                ]
+            }
+        },
+        "ON-RR": {
+            "render_op": "aggregate",
+            "volume_type" : "peak-hold+sampled",
+            "placements": {
+                "$SEQUENCE": [
+                    { "start": 1,  "end": 36, "value": "LEDCYAN-RR-{index}"},
+                    { "start": 37,  "end": 42, "value": "LEDORANGE-RR-{index}"},
+                    { "start": 43,  "end": 47, "value": "LEDRED-RR-{index}"}
+                ]
+            }
+        }
+    },
+    "#vumeters": [
+        "associative arrays keyed on VU Meter name",
+        " contents of each associative array are 2 keys",
+        "   levels: which set of levels in layout to use for the VU Meter. REQUIRED",
+        "   background: which background in layout to use, if abseent then no backgorund is rendered"
+    ],
+    "vumeters" :{
+        "Circle": {
+            "left":  [
+                "OFF-L", "OFF-R", "OFF-LL", "OFF-RR",
+                "ON-L", "ON-R", "ON-LL", "ON-RR"
+            ],
+            "right": [
+                "OFF-L", "OFF-R", "OFF-LL", "OFF-RR",
+                "ON-L", "ON-R", "ON-LL", "ON-RR"
+            ]
+        }
+    }
+}

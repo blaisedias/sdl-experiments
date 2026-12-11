@@ -20,3 +20,6 @@
 ./makemetajson2FRBS.py --src Kolossos/ --out Kolossos/ --name Kolossos
 ./makemetaindexedjson3.py --src Kolossos/ --out Kolossos/
 
+./makemetajson2FRBS.py --src Circle/ --out Circle/ --name Circle
+./makemetaindexedjson3.py --src Circle/ --out Circle/
+
