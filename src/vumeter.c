@@ -416,6 +416,10 @@ bool vumeter_load_from_json_file(const char* filepath) {
     return true;
 }
 
+static int compare_instances(const void* va, const void* vb) {
+    return strcmp(((const vumeter_instance_t*)va)->defn->name, ((const vumeter_instance_t*)vb)->defn->name);
+}
+
 int vumeter_populate_instance_array(vumeter_instance_t* array, size_t length) {
     int insert = 0;
     for(vu_meters_t* vu = vu_meters_list; vu; vu = vu->next) {
@@ -433,6 +437,7 @@ int vumeter_populate_instance_array(vumeter_instance_t* array, size_t length) {
             }
         }
     }
+    qsort(array, (size_t)insert, sizeof(array[0]), compare_instances);
     return insert;
 }
 
