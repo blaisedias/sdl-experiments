@@ -380,6 +380,16 @@
                 "ON-L", "ON-R",
                 "ON-LL", "ON-RR"
             ]
+        },
+        "Circle": {
+            "left":  [
+                "OFF-L", "OFF-R", "OFF-LL", "OFF-RR",
+                "ON-L", "ON-R", "ON-LL", "ON-RR"
+            ],
+            "right": [
+                "OFF-L", "OFF-R", "OFF-LL", "OFF-RR",
+                "ON-L", "ON-R", "ON-LL", "ON-RR"
+            ]
         }
     }
 }
