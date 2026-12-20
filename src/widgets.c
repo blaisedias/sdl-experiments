@@ -151,6 +151,9 @@ void widget_render_foreground_default(widget_t* wdgt) {
 
 static void button_widget_render(widget_t* wdgt) {
     wdgt->redraw_required = false;
+    // pressed fill rectangle with visual indication that it is
+    // pressed, unless it is a hotspot where there is a visual
+    // indication.
     if (widget_pressed(wdgt) && !wdgt->hotspot) {
         SDL_Rect draw_rect;
         copyRect(&wdgt->rect, &draw_rect);
@@ -159,6 +162,8 @@ static void button_widget_render(widget_t* wdgt) {
         SDL_RenderFillRect(wdgt->view->app->renderer, &draw_rect);
         SDL_SetRenderDrawColor(wdgt->view->app->renderer, 0, 0, 0, 0);
     }
+    // !hotspot => render content
+    // hotspot && highlighted => hover => render content
     if (wdgt->hotspot == false || widget_highlighted(wdgt))  {
         SDL_Rect image_rect;
         copyRect(&wdgt->rect, &image_rect);
@@ -166,7 +171,6 @@ static void button_widget_render(widget_t* wdgt) {
         SDL_RenderCopyEx(wdgt->view->app->renderer,
                 tcache_quick_get_texture(wdgt->sub.button.texture_id, wdgt->view->app->renderer),
                 NULL, &image_rect,
-//                wdgt->view->app->orientation,
                 0.0,
                 NULL, flip);
     }
@@ -734,14 +738,19 @@ widget_t* widget_hotspot_edge(widget_t* wdgt, hotspot_edge_t edge, SDL_Rect *r) 
 
 static void multistate_button_widget_render(widget_t* wdgt) {
     wdgt->redraw_required = false;
+    // pressed fill rectangle with visual indication that it is
+    // pressed, unless it is a hotspot where there is a visual
+    // indication.
     if (widget_pressed(wdgt) && !wdgt->hotspot) {
-    SDL_Rect draw_rect;
+        SDL_Rect draw_rect;
         copyRect(&wdgt->rect, &draw_rect);
         translate_draw_rect(&draw_rect);
         SDL_SetRenderDrawColor(wdgt->view->app->renderer, 128, 128, 128, 128);
         SDL_RenderFillRect(wdgt->view->app->renderer, &draw_rect);
         SDL_SetRenderDrawColor(wdgt->view->app->renderer, 0, 0, 0, 0);
     }
+    // !hotspot => render content
+    // hotspot && highlighted => hover => render content
     if (wdgt->hotspot == false || widget_highlighted(wdgt))  {
         SDL_Rect image_rect;
         copyRect(&wdgt->rect, &image_rect);
@@ -749,7 +758,6 @@ static void multistate_button_widget_render(widget_t* wdgt) {
         SDL_RenderCopyEx(wdgt->view->app->renderer,
             tcache_quick_get_texture(wdgt->sub.multistate_button.res[wdgt->sub.multistate_button.state].texture_id, wdgt->view->app->renderer),
             NULL, &image_rect,
-//            wdgt->view->app->orientation,
             0.0,
             NULL, flip);
     }
@@ -840,6 +848,9 @@ bool widget_get_hotspot(widget_t* wdgt) {
 static void text_widget_render(widget_t* wdgt) {
     wdgt->redraw_required = false;
     _text_data_ptr txt_w = &wdgt->sub.text;
+    // pressed fill rectangle with visual indication that it is
+    // pressed, unless it is a hotspot where there is a visual
+    // indication.
     if (widget_pressed(wdgt)&& !wdgt->hotspot) {
         SDL_Rect draw_rect;
         copyRect(&wdgt->rect, &draw_rect);
@@ -848,6 +859,8 @@ static void text_widget_render(widget_t* wdgt) {
         SDL_RenderFillRect(wdgt->view->app->renderer, &draw_rect);
         SDL_SetRenderDrawColor(wdgt->view->app->renderer, 0, 0, 0, 0);
     }
+    // !hotspot => render contents
+    // hotspot && highlighted => hover => render contents
     if (wdgt->hotspot == false || widget_highlighted(wdgt))  {
         SDL_Rect image_rect;
         copyRect(&txt_w->dst_rect, &image_rect);

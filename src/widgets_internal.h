@@ -62,36 +62,33 @@ struct widget_s_t {
     void        (*render_backdrop)(widget_t*);
     void        (*render_foreground)(widget_t*);
     bool        render_as_foreground;
+
+    const bool  focus_disabled;
     bool        focussed;
-    // 
     bool        atomic_highlight;
     bool        hidden;
     bool        hotspot;
-    const bool  focus_disabled;
+    bool        atomic_pressed;
+    int64_t     pressed_millis_start;
+    int64_t     pressed_millis_end;
+
+    volatile     bool redraw_required;
+    volatile     bool configured;
+    // flag to indicate that widget content is largely fixed.
+    // used for prevent high rates of rendering
+    bool         static_content;
+
     // generic image path for all widgets with single images
     // can be NULL
     const char* image_path;
     
     SDL_Rect    rect;
     SDL_Rect    input_rect;
-    // For now 2 translated rectangles are used to handle 
-    // orientation correctly. 
-    // TODO further investigation.
-    // 1 - for rotated images
-    // SDL_Rect    image_rect;
-    // 2 - for unrotated operations like DrawRect, FillRect
-    //SDL_Rect    draw_rect;
 
-    bool         atomic_pressed;
-    int64_t      pressed_millis_start;
-    int64_t      pressed_millis_end;
     const char*  player_value_key;
     const char*  player_range_value_key;
     const char*  runtime_value_key;
-    volatile     bool redraw_required;
-    volatile     bool foreground;
-    volatile     bool configured;
-    bool         static_content;
+
     union {
         vumeter_widget_t* vu;
         spmeter_widget_t* sp;
