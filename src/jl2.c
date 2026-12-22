@@ -861,6 +861,11 @@ static void my_event_handler(app_context_ptr app_ctx, SDL_Event* eventp) {
                 case SDL_SCANCODE_AUDIOSTOP:
                     dispatch_action(ACTION_STOP, 0);
                     break;
+                case SDL_SCANCODE_G: {
+                        if (SDL_GetModState() == 0) {
+                            dispatch_action(ACTION_STOP, 0);
+                        }
+                    }break;
                 case SDL_SCANCODE_AUDIOPREV:
                     dispatch_action(ACTION_PREV_TRACK, 0);
                     break;
