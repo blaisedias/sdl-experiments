@@ -794,10 +794,13 @@ static void my_event_handler(app_context_ptr app_ctx, SDL_Event* eventp) {
             case SDL_KEYDOWN:
                 if (eventp->key.keysym.scancode != prev_keydown) {
                     prev_keydown = eventp->key.keysym.scancode;
+                    printf("DN: ");
+                    print_sdl_key_scancode(eventp->key.keysym.scancode);
 //                    keydown_start_time = get_milli_seconds();
                 }
                 break;
             case SDL_KEYUP:
+                printf("UP: ");
                 print_sdl_key_scancode(eventp->key.keysym.scancode);
                 {
                     if (eventp->key.keysym.scancode == prev_keydown) {
@@ -810,15 +813,15 @@ static void my_event_handler(app_context_ptr app_ctx, SDL_Event* eventp) {
 #pragma GCC diagnostic ignored "-Wswitch-enum"
                 switch (eventp->key.keysym.scancode) {
                 case SDL_SCANCODE_ESCAPE: 
+                    select_main_view();
+                    break;
+                case SDL_SCANCODE_Q:
                     {
-                        if (get_current_view() == main_view) {
+                        if (SDL_GetModState() == 0) {
                             puts("");
                             app_stop(app_ctx);
-                        } else {
-                            select_main_view();
                         }
-                    }
-                    break;
+                    }break;
                 case SDL_SCANCODE_LEFTBRACKET:
                     select_np_view();
                     break;

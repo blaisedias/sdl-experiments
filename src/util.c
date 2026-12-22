@@ -311,6 +311,7 @@ void scale_rect(const SDL_Rect* src, SDL_Rect* dst, float scalef) {
 }
 
 void print_sdl_key_scancode(SDL_Scancode scancode) {
+    printf("mod:0x%04x ", SDL_GetModState());
     switch(scancode) {
         case SDL_SCANCODE_UNKNOWN:
             printf("SDL_SCANCODE_UNKNOWN %d 0x%x\n", scancode, scancode);
